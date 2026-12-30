@@ -1,0 +1,14 @@
+{
+  "name": "org.duckdns.insomnyawolf.ndmf-tools",
+  "displayName": "insomnyawolf non-destructive tools",
+  "version": "0.0.0",
+  "description": "Various tools to assist with avatar optimization in a non-destructive way",
+  "gitDependencies": {},
+  "vpmDependencies": {
+    "com.vrchat.avatars": ">=3.2.0"
+  },
+  "legacyFolders": {},
+  "legacyFiles": {},
+  "localPath": "C:\\Users\\inso\\AppData\\Local\\VRChatProjects\\Airi\\Assets\\_  inso\\Inso Basic\\Common\\Scripts\\org.duckdns.insomnyawolf.ndmf-tools",
+  "type": "tool"
+}
