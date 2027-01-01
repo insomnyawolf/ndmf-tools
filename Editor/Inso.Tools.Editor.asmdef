@@ -12,7 +12,7 @@
         "nadena.dev.modular-avatar.core.editor",
         "nadena.dev.ndmf.vrchat",
         "Inso.Tools.Runtime",
-        "org.duckdns.insomnyawolf.unnamed-ui-toolkit"
+        "insomnyawolf.unnamed-ui-toolkit"
     ],
     "includePlatforms": [
         "Editor"

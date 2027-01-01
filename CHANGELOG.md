@@ -1,4 +1,4 @@
-# Changelog => org.duckdns.insomnyawolf.ndmf-tools
+# Changelog => insomnyawolf.ndmf-tools
 
 Still Wip (and will be for a while)
 

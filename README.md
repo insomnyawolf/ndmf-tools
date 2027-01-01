@@ -1,10 +1,10 @@
-# Inso Tools (org.duckdns.insomnyawolf.ndmf-tools)
+# Inso Tools (insomnyawolf.ndmf-tools)
 
 Someday i have to finish writing this
 
 Tools to assist with avatar creation and optimization in a non-destructive way. They work on a copy while the avatar is built, so your project stays as it is.
 
-Needs [Modular Avatar](https://modular-avatar.nadena.dev), [NDMF](https://ndmf.nadena.dev) and ``org.duckdns.insomnyawolf.unnamed-ui-toolkit``. VRCFury is supported, but not needed.
+Needs [Modular Avatar](https://modular-avatar.nadena.dev), [NDMF](https://ndmf.nadena.dev) and ``insomnyawolf.unnamed-ui-toolkit``. VRCFury is supported, but not needed.
 
 ## Tools
 

@@ -4,7 +4,7 @@
     "references": [
         "nadena.dev.ndmf.runtime",
         "nadena.dev.modular-avatar.core",
-        "org.duckdns.insomnyawolf.unnamed-ui-toolkit.runtime"
+        "insomnyawolf.unnamed-ui-toolkit.runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

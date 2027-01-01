@@ -16,7 +16,7 @@ namespace Inso.BlendshapeSync
     {
         private static readonly TogglablePreviewNode Toggle = TogglablePreviewNode.Create(
             () => "Automatic Blendshape Sync",
-            "org.duckdns.insomnyawolf.ndmf-tools/AutomaticBlendshapeSync");
+            "insomnyawolf.ndmf-tools/AutomaticBlendshapeSync");
 
         public IEnumerable<TogglablePreviewNode> GetPreviewControlNodes()
         {
