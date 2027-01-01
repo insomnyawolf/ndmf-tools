@@ -125,6 +125,12 @@ namespace Inso.FaceTracking
         private static void SetUpEyeGaze(VRCAvatarDescriptor avatar, ModularAvatarNativeFT nativeTracking, List<ShapeMapping> mappings,
             ConversionResult result, FaceTrackingToVRChatNative settings)
         {
+            if (EyeTurning.IsNeeded(avatar, settings, result))
+            {
+                EyeTurning.Add(avatar, nativeTracking, settings.eyeTurnRange);
+                return;
+            }
+
             // Mods can follow the eyes even when no shape does
             var isLookUsedByMods = result.Mods.Forwards.Values.Any(expression => expression.Contains(VrcftSources.EyeLookKeys));
             var isLookUsed = isLookUsedByMods || UsesKeys(mappings, VrcftSources.EyeLookKeys);

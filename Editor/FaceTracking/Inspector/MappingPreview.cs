@@ -61,16 +61,21 @@ namespace Inso.FaceTracking
             var scan = new AnimatorScan(avatar);
 
             parent.Q<SetupStatusView>().Update(avatar, scan);
-            Show(FaceTrackingConversion.Analyse(avatar, Settings, scan));
+            Show(avatar, FaceTrackingConversion.Analyse(avatar, Settings, scan));
         }
 
-        private void Show(ConversionResult result)
+        private void Show(VRCAvatarDescriptor avatar, ConversionResult result)
         {
             Content.Clear();
 
             foreach (var warning in result.Warnings)
             {
                 Content.Add(new HelpBox(warning, HelpBoxMessageType.Warning));
+            }
+
+            if (EyeTurning.IsNeeded(avatar, Settings, result))
+            {
+                Content.Add(new HelpBox(EyeTurning.Note, HelpBoxMessageType.Info));
             }
 
             AddDetails(result);
