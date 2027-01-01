@@ -23,6 +23,13 @@ namespace Inso.FaceTracking
             public SimulatedMotion Motion;
             /// <summary>Parameter that sets the time of the motion, or null.</summary>
             public string TimeParameter;
+            public int Layer;
+            /// <summary>Whether its layer is in this state while tracking is on.</summary>
+            public bool IsPlaying;
+            /// <summary>Whether its layer replaces what the layers before it write.</summary>
+            public bool ReplacesEarlier;
+            /// <summary>Blendshapes that another state decides.</summary>
+            public readonly HashSet<int> Hidden = new();
         }
 
         /// <summary>
@@ -73,6 +80,8 @@ namespace Inso.FaceTracking
             // They never react to tracking, so there is no need to simulate them
             States.RemoveAll(IsFixed);
 
+            HideReplacedShapes();
+
             ReadParameters.UnionWith(UsedParameters);
 
             if (controller != null)
@@ -96,6 +105,12 @@ namespace Inso.FaceTracking
         /// Templates also animate shapes that they never move.
         /// </summary>
         public HashSet<int> Moving => Reader.Moving;
+
+        /// <summary>
+        /// Blendshapes that only move in states that don't count,
+        /// e.g. because a later layer keeps them at 0.
+        /// </summary>
+        public readonly HashSet<int> Replaced = new();
 
         /// <summary>Every parameter it declares or uses in a motion.</summary>
         public IEnumerable<string> Parameters => StartValues.Keys;
@@ -149,8 +164,16 @@ namespace Inso.FaceTracking
 
         private void ReadStates(AnimatorController controller)
         {
-            foreach (var layer in controller.layers)
+            var layers = controller.layers;
+
+            for (var i = 0; i < layers.Length; i++)
             {
+                var layer = layers[i];
+                var playing = PlayingState.Find(layer.stateMachine, ValueWhileTracking);
+
+                // The first layer always plays completely, whatever its weight says
+                var isFull = i == 0 || layer.defaultWeight == 1;
+
                 foreach (var state in StateMachines.States(layer.stateMachine))
                 {
                     if (state.motion == null) continue;
@@ -158,11 +181,55 @@ namespace Inso.FaceTracking
                     States.Add(new StateMotion
                     {
                         Motion = Reader.Read(state.motion),
-                        TimeParameter = state.timeParameterActive ? state.timeParameter : null
+                        TimeParameter = state.timeParameterActive ? state.timeParameter : null,
+                        Layer = i,
+                        IsPlaying = state == playing,
+                        ReplacesEarlier = isFull && layer.blendingMode == AnimatorLayerBlendingMode.Override
                     });
                 }
             }
         }
+
+        private float ValueWhileTracking(string parameter)
+        {
+            if (VrcftSources.IsTrackingSwitch(parameter)) return 1;
+
+            return StartValues.TryGetValue(parameter, out var value) ? value : 0;
+        }
+
+        /// <summary>
+        /// A layer plays one state at a time, and later layers replace what earlier ones write.
+        /// Without this, a shape can get the same movement twice.
+        /// </summary>
+        private void HideReplacedShapes()
+        {
+            foreach (var playing in States.Where(state => state.IsPlaying))
+            {
+                var inThisLayer = MotionWrites.Sometimes(playing.Motion).Where(IsShape).ToList();
+                var inEarlierLayers = MotionWrites.Always(playing.Motion).Where(IsShape).ToList();
+
+                foreach (var other in States)
+                {
+                    if (other.Layer == playing.Layer && other != playing)
+                    {
+                        other.Hidden.UnionWith(inThisLayer);
+                    }
+                    else if (other.Layer < playing.Layer && playing.ReplacesEarlier)
+                    {
+                        other.Hidden.UnionWith(inEarlierLayers);
+                    }
+                }
+            }
+
+            Replaced.UnionWith(States.SelectMany(state => state.Hidden));
+
+            foreach (var state in States)
+            {
+                Replaced.ExceptWith(MotionWrites.Moved(state.Motion).Except(state.Hidden));
+            }
+        }
+
+        private bool IsShape(int output) => Outputs[output].IsBlendshape;
 
         /// <summary>
         /// Whether a state always writes the same.
@@ -403,6 +470,12 @@ namespace Inso.FaceTracking
                 }
 
                 state.Motion?.Play(1, time, parameters, outputs);
+
+                foreach (var hidden in state.Hidden)
+                {
+                    outputs[hidden] = 0;
+                }
+
                 states.Add(outputs);
             }
 

@@ -21,6 +21,10 @@ namespace Inso.FaceTracking
         // They must not get a second system
         private readonly HashSet<string> AnimatedShapes;
 
+        // Shapes that no old animator moves, because one keeps them at 0.
+        // Moving them as well could double a movement
+        private readonly HashSet<string> StillShapes;
+
         public NativeDetail(ConversionResult result)
         {
             Result = result;
@@ -32,6 +36,9 @@ namespace Inso.FaceTracking
                 .Select(output => output.ShapeName);
 
             AnimatedShapes = new HashSet<string>(animated);
+
+            StillShapes = new HashSet<string>(result.KeptStill);
+            StillShapes.ExceptWith(result.Mappings.Select(mapping => mapping.Shape));
         }
 
         private static Dictionary<string, string> ShapesOf(Mesh mesh)
@@ -176,7 +183,7 @@ namespace Inso.FaceTracking
 
         private void AddNative(string key, string shape, string note)
         {
-            if (AnimatedShapes.Contains(shape)) return;
+            if (AnimatedShapes.Contains(shape) || StillShapes.Contains(shape)) return;
 
             Result.Mappings.Add(new ShapeMapping
             {

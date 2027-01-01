@@ -92,6 +92,12 @@ namespace Inso.FaceTracking
 
                 if (!output.IsBlendshape || !Probe.Moving.Contains(i) || !Probe.IsTracked(i)) continue;
 
+                if (Probe.Replaced.Contains(i))
+                {
+                    Result.KeptStill.Add(output.ShapeName);
+                    continue;
+                }
+
                 var mesh = AvatarSearch.FindRenderer(Avatar, Input.PathRoot, output.Path);
 
                 if (mesh == null || mesh.sharedMesh == null)

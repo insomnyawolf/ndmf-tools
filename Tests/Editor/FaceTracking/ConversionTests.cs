@@ -71,6 +71,72 @@ namespace Inso.Tests.FaceTracking
             Assert.IsTrue(keptTrees.Any(tree => tree.blendParameter == JawInput));
         }
 
+        /// <summary>EchoFT has two shapes for wide eyes, and its second layer turns the first one off.</summary>
+        [Test]
+        public void ShapeThatALaterLayerKeepsStillIsIgnored()
+        {
+            var controller = ControllerWith(ShapeBlend(JawInput, "JawOpen"), JawInput);
+            var closed = Direct((JawInput, Shape(FacePath, "JawOpen", 0)), (JawInput, Shape(FacePath, OtherShape, 100)));
+
+            AddLayer(controller, "Later").AddState("State").motion = closed;
+            SetFullWeight(controller);
+
+            // It must not bring the shape back
+            Converter.useAllShapes = true;
+
+            var result = Convert(controller);
+
+            Assert.IsFalse(result.Mappings.Any(mapping => mapping.Shape == "JawOpen"));
+            Assert.IsTrue(result.Mappings.Any(mapping => mapping.Shape == OtherShape));
+            Assert.IsFalse(result.Unconverted.ContainsKey(controller));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OtherShapesAreOnlyAddedWhenAllAreUsed(bool areAllUsed)
+        {
+            Converter.useAllShapes = areAllUsed;
+
+            var result = Convert(ControllerWith(ShapeBlend(JawInput, "JawOpen"), JawInput));
+
+            Assert.IsTrue(result.Mappings.Any(mapping => mapping.Shape == "JawOpen"));
+            Assert.AreEqual(areAllUsed, result.Mappings.Any(mapping => mapping.Shape == "CheekPuffLeft"));
+        }
+
+        /// <summary>EchoFT can move the eyes from the menu, and then one input moves both of them.</summary>
+        [Test]
+        public void StateBehindAMenuToggleDoesNotAddToTheNormalOne()
+        {
+            const string puppet = "PuppetActive";
+            const string otherInput = "FT/v2/TongueOut";
+
+            var controller = Controller("Puppet", JawInput, otherInput, puppet);
+            var machine = AddLayer(controller, "Layer");
+            var normal = machine.AddState("Normal");
+            var fromMenu = machine.AddState("From menu");
+
+            normal.motion = ShapeBlend(JawInput, "JawOpen");
+            fromMenu.motion = ShapeBlend(otherInput, "JawOpen");
+            Connect(normal, fromMenu, AnimatorConditionMode.Greater, 0.5f, puppet);
+
+            var mappings = Convert(controller).Mappings.Where(mapping => mapping.Shape == "JawOpen").ToList();
+
+            Assert.IsNotEmpty(mappings);
+            Assert.IsTrue(mappings.All(mapping => mapping.Key == "JawOpen"));
+        }
+
+        private static void SetFullWeight(AnimatorController controller)
+        {
+            var layers = controller.layers;
+
+            foreach (var layer in layers)
+            {
+                layer.defaultWeight = 1;
+            }
+
+            controller.layers = layers;
+        }
+
         [Test]
         public void ShapeThatBarelyMovesStaysConnected()
         {

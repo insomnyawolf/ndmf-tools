@@ -29,6 +29,10 @@ namespace Inso.FaceTracking
         [Tooltip("How easily mods that switch on at a certain expression, such as emotes, trigger. 1 is the tuned default, 2 needs half as much of the expression. Does not change your face or how often a mod is blocked.")]
         [Range(0.5f, 3)] public float modSensitivity = 1;
 
+        [DisplayName("Use All Face Shapes")]
+        [Tooltip("Moves every face shape that the avatar has and VRChat can track, also the ones that the old animator left out or merged, such as separate left and right sides. Off copies the old animator as it is. Turn it off if shapes clip or move too much.")]
+        public bool useAllShapes;
+
         [Group("Only if something was not detected")]
         [DisplayName("Extra Controllers")]
         [Tooltip("Usually empty. Old face tracking is detected at every build. Add an animator controller or blend tree here only when it was not detected, so it is converted too. Mods do not belong here, they are kept by themselves.")]

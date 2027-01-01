@@ -16,6 +16,7 @@ namespace Inso.FaceTracking
             nameof(FaceTrackingToVRChatNative.eyeTurnRange),
             nameof(FaceTrackingToVRChatNative.eyeLookStrength),
             nameof(FaceTrackingToVRChatNative.modSensitivity),
+            nameof(FaceTrackingToVRChatNative.useAllShapes),
             nameof(FaceTrackingToVRChatNative.controllers)
         };
 

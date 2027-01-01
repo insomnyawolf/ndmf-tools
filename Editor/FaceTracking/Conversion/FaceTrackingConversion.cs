@@ -39,9 +39,12 @@ namespace Inso.FaceTracking
             ConversionWarnings.CheckDuplicates(scan, converted, result);
             ConversionWarnings.CheckOtherNativeTracking(avatar, result);
             ConversionWarnings.CheckInputs(avatar, inputs, result);
-            ConversionWarnings.CheckNameList(result);
 
-            new NativeDetail(result).Apply();
+            if (settings.useAllShapes)
+            {
+                ConversionWarnings.CheckNameList(result);
+                new NativeDetail(result).Apply();
+            }
 
             ConversionWarnings.CheckLimitedShapes(settings, result);
             ConversionWarnings.CheckSharedShapes(avatar, result);

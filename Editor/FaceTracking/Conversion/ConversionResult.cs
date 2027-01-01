@@ -28,6 +28,9 @@ namespace Inso.FaceTracking
         /// </summary>
         public readonly Dictionary<Object, HashSet<AnimatorOutput>> Unconverted = new();
 
+        /// <summary>Shapes that an old animator keeps at 0 on purpose, e.g. because it uses another one.</summary>
+        public readonly HashSet<string> KeptStill = new();
+
         /// <summary>How many different tracking inputs the old animators use.</summary>
         public int SourceCount;
 
