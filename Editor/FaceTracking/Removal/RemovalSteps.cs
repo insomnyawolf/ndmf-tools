@@ -51,6 +51,12 @@ namespace Inso.FaceTracking
         /// </summary>
         public readonly List<Component> Trims = new();
 
+        /// <summary>
+        /// Components that also hold other animators.
+        /// Their menus and synced parameters only lose what the old setup used.
+        /// </summary>
+        public readonly List<Component> SharedTrims = new();
+
         public readonly List<OldParameter> Parameters = new();
 
         /// <summary>Tells which menu entries and parameters are still used.</summary>

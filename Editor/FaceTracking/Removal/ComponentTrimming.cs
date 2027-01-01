@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Inso.AvatarCommon;
 using UnityEditor;
 using UnityEngine;
@@ -28,6 +29,41 @@ namespace Inso.FaceTracking
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Only takes out what the old setup used, because the rest can belong to a mod.
+        /// Only call this on the build copy.
+        /// </summary>
+        public static void TrimOld(Component component, ParameterCleanupRules rules)
+        {
+            var staying = ParametersOf(component).Where(parameter => !rules.IsUnused(parameter, isHome: false));
+
+            Trim(component, new HashSet<string>(staying));
+        }
+
+        /// <summary>Every parameter that its menus and parameter lists name.</summary>
+        private static HashSet<string> ParametersOf(Component component)
+        {
+            using var data = new SerializedObject(component);
+
+            var names = new HashSet<string>();
+
+            foreach (var property in SerializedData.ObjectProperties(data))
+            {
+                switch (property.objectReferenceValue)
+                {
+                    case VRCExpressionsMenu menu:
+                        names.UnionWith(MenuParameters.AllOf(menu));
+                        break;
+
+                    case VRCExpressionParameters list:
+                        names.UnionWith(MenuParameters.AllOf(list));
+                        break;
+                }
+            }
+
+            return names;
         }
 
         /// <summary>Only call this on the build copy.</summary>

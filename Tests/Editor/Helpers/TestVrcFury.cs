@@ -41,13 +41,16 @@ namespace Inso.Tests
             return component;
         }
 
-        public static void SetController(MonoBehaviour component, RuntimeAnimatorController controller)
+        public static void SetControllers(MonoBehaviour component, params RuntimeAnimatorController[] controllers)
         {
-            Change(component, data => data.FindProperty("content.controllers").arraySize = 1);
+            Change(component, data => data.FindProperty("content.controllers").arraySize = controllers.Length);
 
             Change(component, data =>
             {
-                data.FindProperty("content.controllers.Array.data[0].controller.objRef").objectReferenceValue = controller;
+                for (var i = 0; i < controllers.Length; i++)
+                {
+                    data.FindProperty($"content.controllers.Array.data[{i}].controller.objRef").objectReferenceValue = controllers[i];
+                }
             });
         }
 

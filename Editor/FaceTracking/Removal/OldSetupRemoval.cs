@@ -40,6 +40,11 @@ namespace Inso.FaceTracking
                 ComponentTrimming.Trim(component, steps.Rules.Needed);
             }
 
+            foreach (var component in steps.SharedTrims)
+            {
+                ComponentTrimming.TrimOld(component, steps.Rules);
+            }
+
             RemoveEntries(steps);
             RemoveComponents(steps, avatar);
 

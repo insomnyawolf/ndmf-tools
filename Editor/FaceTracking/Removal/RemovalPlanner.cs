@@ -120,6 +120,11 @@ namespace Inso.FaceTracking
                 return;
             }
 
+            if (old.Count < uses.Count)
+            {
+                Steps.SharedTrims.Add(component);
+            }
+
             var swapped = old.Where(use => Kept.ContainsKey(use.Asset)).ToList();
             var removed = old.Except(swapped).ToList();
 

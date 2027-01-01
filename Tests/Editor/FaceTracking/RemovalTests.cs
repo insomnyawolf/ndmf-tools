@@ -158,7 +158,7 @@ namespace Inso.Tests.FaceTracking
             var component = TestVrcFury.AddFullController(
                 AddChild("Fury"), TestMenus.WithToggles(ModParameter, "Dead"), TestMenus.Parameters(ModParameter, "Dead"));
 
-            TestVrcFury.SetController(component, oldController);
+            TestVrcFury.SetControllers(component, oldController);
             AddChildWith<ModularAvatarMergeAnimator>("Mod").animator = modController;
             PlanAndApply(oldController);
 
@@ -170,6 +170,32 @@ namespace Inso.Tests.FaceTracking
 
             Assert.AreEqual(0, data.FindProperty("content.controllers").arraySize);
             Assert.AreEqual(new[] { ModParameter }, TestMenus.Names(keptMenu));
+        }
+
+        /// <summary>EchoFT has its tracking and its gestures in the same component.</summary>
+        [Test]
+        public void ComponentWithOtherAnimatorsOnlyLosesWhatIsOld()
+        {
+            const string unknown = "Unknown";
+
+            var oldController = ControllerWith(null, OldParameter, "FT/v2/JawOpen");
+            var modController = ControllerWith(Blend(ModParameter, Move("Ear", 0), Move("Ear", 1)), ModParameter);
+            var component = TestVrcFury.AddFullController(
+                AddChild("Fury"),
+                TestMenus.WithToggles(OldParameter, ModParameter, unknown),
+                TestMenus.Parameters(OldParameter, "FT/v2/JawOpen", ModParameter, unknown));
+
+            TestVrcFury.SetControllers(component, oldController, modController);
+            PlanAndApply(oldController);
+
+            using var data = new SerializedObject(component);
+
+            var keptMenu = (VRCExpressionsMenu)data.FindProperty(TestVrcFury.MenuPath).objectReferenceValue;
+            var keptList = (VRCExpressionParameters)data.FindProperty(TestVrcFury.ParametersPath).objectReferenceValue;
+
+            Assert.AreEqual(1, data.FindProperty("content.controllers").arraySize);
+            Assert.AreEqual(new[] { ModParameter, unknown }, TestMenus.Names(keptMenu));
+            Assert.AreEqual(new[] { ModParameter, unknown }, keptList.parameters.Select(parameter => parameter.name).ToArray());
         }
 
         [Test]
