@@ -14,7 +14,7 @@ namespace Inso.Tests.FaceTracking
     {
         private const float Tolerance = 0.1f;
         private const string LookShape = "EyeLookUpLeft";
-        private const float Range = 30;
+        private const float Range = EyeMovement.NormalDegrees;
 
         [TestCase(0.5f, false, true)]
         [TestCase(0.5f, true, false, Description = "The look shape already moves the eyeballs")]
@@ -28,7 +28,7 @@ namespace Inso.Tests.FaceTracking
 
             result.Mappings.Add(new ShapeMapping { Key = LookShape, Shape = LookShape, Multiplier = 1 });
 
-            Assert.AreEqual(isExpected, EyeTurning.IsNeeded(Avatar, Converter, result));
+            Assert.AreEqual(isExpected, EyeTurning.IsNeeded(Avatar, result));
         }
 
         [TestCase(0.7f, 0, Range, 0)]
@@ -36,7 +36,8 @@ namespace Inso.Tests.FaceTracking
         [TestCase(1, 0, Range, 0, Description = "Never further than the range")]
         [TestCase(0.7f, 0.7f, Range * 0.75f, Range * 0.75f, Description = "Less far in the corners")]
         [TestCase(0.7f, -0.35f, Range * 0.875f, -Range * 0.375f, Description = "Looking down takes little away")]
-        public void BuiltAnimatorTurnsTheEyeballs(float x, float y, float expectedRight, float expectedUp)
+        [TestCase(0.7f, 0, Range * 1.5f, 0, 1.5f, Description = "The user can make them turn further")]
+        public void BuiltAnimatorTurnsTheEyeballs(float x, float y, float expectedRight, float expectedUp, float movement = 1)
         {
             CreateEyes(0.5f);
 
@@ -47,7 +48,7 @@ namespace Inso.Tests.FaceTracking
 
             SetFx(ControllerWith(null));
             AddMergeAnimator("Old face", SetupDetectionTests.CreateFullSetup(), pathRoot: Root).layerType = VRCAvatarDescriptor.AnimLayerType.FX;
-            Converter.eyeTurnRange = Range;
+            Converter.eyeMovement = movement;
 
             var straight = eye.rotation;
 
@@ -82,7 +83,7 @@ namespace Inso.Tests.FaceTracking
                 mesh.vertices = mesh.vertices.Select(point => new Vector3(point.x, point.y, depth)).ToArray();
             }
 
-            var range = EyeTurning.FindRange(Avatar, eyes.leftEye, eyes.rightEye, Range);
+            var range = EyeTurning.FindRange(Avatar, eyes.leftEye, eyes.rightEye);
 
             Assert.AreEqual(expectedSideways, range.x, Tolerance);
             Assert.AreEqual(expectedUpDown, range.y, Tolerance);
@@ -103,7 +104,7 @@ namespace Inso.Tests.FaceTracking
 
             var result = Convert(SetupDetectionTests.CreateFullSetup());
 
-            Assert.AreEqual(isExpected, EyeTurning.IsNeeded(Avatar, Converter, result));
+            Assert.AreEqual(isExpected, EyeTurning.IsNeeded(Avatar, result));
         }
 
         private static AnimatorController CreateOldRotation()

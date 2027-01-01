@@ -125,9 +125,9 @@ namespace Inso.FaceTracking
         private static void SetUpEyeGaze(VRCAvatarDescriptor avatar, ModularAvatarNativeFT nativeTracking, List<ShapeMapping> mappings,
             ConversionResult result, FaceTrackingToVRChatNative settings)
         {
-            if (EyeTurning.IsNeeded(avatar, settings, result))
+            if (EyeTurning.IsNeeded(avatar, result))
             {
-                EyeTurning.Add(avatar, nativeTracking, settings.eyeTurnRange);
+                EyeTurning.Add(avatar, nativeTracking, settings.eyeMovement);
                 return;
             }
 
@@ -137,13 +137,11 @@ namespace Inso.FaceTracking
 
             if (!isLookUsed && !result.HasEyeRotation) return;
 
-            var shouldTurn = settings.eyeTurnRange > 0;
-
-            if (shouldTurn && EyeMovement.CanTurn(avatar))
+            if (EyeMovement.CanTurn(avatar))
             {
                 // Without Both the eye bones stay still, and look shapes often only move the lids
                 nativeTracking.EyeGaze = ModularAvatarNativeFT.EyeGazeOverride.Both;
-                EyeMovement.Widen(avatar, settings.eyeTurnRange);
+                EyeMovement.Widen(avatar, EyeMovement.NormalDegrees * settings.eyeMovement);
                 return;
             }
 
@@ -152,11 +150,8 @@ namespace Inso.FaceTracking
                 nativeTracking.EyeGaze = ModularAvatarNativeFT.EyeGazeOverride.FaceTracking;
             }
 
-            if (shouldTurn)
-            {
-                Debug.LogWarning($"{FaceTrackingConversion.LogPrefix}The eye bones of '{avatar.name}' will not turn. "
-                    + "Enable Eye Look on its Avatar Descriptor and set both eye bones.");
-            }
+            Debug.LogWarning($"{FaceTrackingConversion.LogPrefix}The eye bones of '{avatar.name}' will not turn. "
+                + "Enable Eye Look on its Avatar Descriptor and set both eye bones.");
         }
 
         /// <summary>Whether any mapping uses keys that start with this name.</summary>

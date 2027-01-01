@@ -16,18 +16,21 @@ namespace Inso.FaceTracking
     [ConversionPreview]
     public sealed class FaceTrackingToVRChatNative : InsoComponentBase
     {
-        [Group("Fine tuning", Tooltip = "Optional, it works without changing anything here.")]
-        [DisplayName("Eye Movement Range")]
-        [Tooltip("How far the eyes can turn with the eye bones, in degrees, when the Avatar Descriptor allows less. Eyes that only partly follow their bones are compensated for. Also applies to the simulated look without eye tracking. 0 keeps the eye bones still and only uses blendshapes.")]
-        [Range(0, 60)] public float eyeTurnRange = 30;
+        private const float Least = 0.5f;
+        private const float Most = 2;
+
+        [Group("Fine tuning", Tooltip = "Optional, it works without changing anything here. 100% is normal.")]
+        [DisplayName("Eye Movement")]
+        [Tooltip("How far the eye bones turn. 200% turns them twice as far. Above 100% the irises can disappear behind the lids. Eyes that the look blendshapes move too never turn less than the Avatar Descriptor allows. Also applies to the simulated look without eye tracking.")]
+        [Percentage(Least, Most)] public float eyeMovement = 1;
 
         [DisplayName("Eye Shape Strength")]
-        [Tooltip("How strongly the look blendshapes follow your eyes. 1 matches the old animator. Higher reaches the full look sooner.")]
-        [Range(0.5f, 4)] public float eyeLookStrength = 1;
+        [Tooltip("How strongly the look blendshapes follow your eyes. 100% matches the old animator. Higher reaches the full look sooner.")]
+        [Percentage(Least, Most)] public float eyeLookStrength = 1;
 
         [DisplayName("Emote / Mod Sensitivity")]
-        [Tooltip("How easily mods that switch on at a certain expression, such as emotes, trigger. 1 is the tuned default, 2 needs half as much of the expression. Does not change your face or how often a mod is blocked.")]
-        [Range(0.5f, 3)] public float modSensitivity = 1;
+        [Tooltip("How easily mods that switch on at a certain expression, such as emotes, trigger. 200% needs half as much of the expression. Does not change your face or how often a mod is blocked.")]
+        [Percentage(Least, Most)] public float modSensitivity = 1;
 
         [DisplayName("Use All Face Shapes")]
         [Tooltip("Moves every face shape that the avatar has and VRChat can track, also the ones that the old animator left out or merged, such as separate left and right sides. Off copies the old animator as it is. Turn it off if shapes clip or move too much.")]

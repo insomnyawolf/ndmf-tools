@@ -7,6 +7,9 @@ namespace Inso.FaceTracking
     /// <summary>Lets the eye bones turn further than the avatar's own settings allow.</summary>
     internal static class EyeMovement
     {
+        /// <summary>How far eyes turn at the furthest look, unless the user changes it.</summary>
+        public const float NormalDegrees = 30;
+
         // Eyes that follow their bone less than this are not really attached to it
         public const float SmallestWeight = 0.05f;
         private const float MostDegrees = 90;

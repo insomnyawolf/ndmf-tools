@@ -13,7 +13,7 @@ namespace Inso.FaceTracking
         // Changing one of these makes the preview wrong
         private static readonly string[] PreviewedSettings =
         {
-            nameof(FaceTrackingToVRChatNative.eyeTurnRange),
+            nameof(FaceTrackingToVRChatNative.eyeMovement),
             nameof(FaceTrackingToVRChatNative.eyeLookStrength),
             nameof(FaceTrackingToVRChatNative.modSensitivity),
             nameof(FaceTrackingToVRChatNative.useAllShapes),
@@ -73,7 +73,7 @@ namespace Inso.FaceTracking
                 Content.Add(new HelpBox(warning, HelpBoxMessageType.Warning));
             }
 
-            if (EyeTurning.IsNeeded(avatar, Settings, result))
+            if (EyeTurning.IsNeeded(avatar, result))
             {
                 Content.Add(new HelpBox(EyeTurning.Note, HelpBoxMessageType.Info));
             }

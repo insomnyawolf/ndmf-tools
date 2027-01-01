@@ -17,7 +17,6 @@ namespace Inso.FaceTracking
     // To remove it once VRChat fixes that:
     // 1. Delete this folder and EyeTurningTests.cs
     // 2. Delete the lines that no longer compile, in NativeFaceTracking.cs and MappingPreview.cs
-    // 3. Delete the sentence about it in the tooltip of Eye Movement Range
 
     /// <summary>
     /// Turns the eyeballs with extra bones inside the eye bones, for eyes that no look shape
@@ -60,10 +59,8 @@ namespace Inso.FaceTracking
         };
 
         /// <summary>Whether native tracking alone would barely move the eyes.</summary>
-        public static bool IsNeeded(VRCAvatarDescriptor avatar, FaceTrackingToVRChatNative settings, ConversionResult result)
+        public static bool IsNeeded(VRCAvatarDescriptor avatar, ConversionResult result)
         {
-            if (settings.eyeTurnRange <= 0) return false;
-
             var lookShapes = result.Mappings
                 .Where(mapping => mapping.IsEnabled && mapping.Key.StartsWith(VrcftSources.EyeLookKeys, StringComparison.Ordinal))
                 .Select(mapping => mapping.Shape)
@@ -86,11 +83,11 @@ namespace Inso.FaceTracking
         }
 
         /// <summary>Only call this on the build copy.</summary>
-        /// <param name="mostDegrees">the eyeballs never turn further than this.</param>
-        public static void Add(VRCAvatarDescriptor avatar, ModularAvatarNativeFT nativeTracking, float mostDegrees)
+        /// <param name="movement">how far the eyeballs turn, 1 is normal.</param>
+        public static void Add(VRCAvatarDescriptor avatar, ModularAvatarNativeFT nativeTracking, float movement)
         {
             var (leftEye, rightEye) = FindEyes(avatar);
-            var range = FindRange(avatar, leftEye, rightEye, mostDegrees);
+            var range = FindRange(avatar, leftEye, rightEye) * movement;
 
             EyeAttachment.Attach(avatar, leftEye);
             EyeAttachment.Attach(avatar, rightEye);
@@ -124,10 +121,10 @@ namespace Inso.FaceTracking
         }
 
         /// <summary>
-        /// How many degrees the eyeballs turn at the furthest look, sideways (x) and up or down (y).
+        /// How many degrees the eyeballs normally turn at the furthest look, sideways (x) and up or down (y).
         /// The deeper the bone sits in the head, the further the iris moves with every degree.
         /// </summary>
-        public static Vector2 FindRange(VRCAvatarDescriptor avatar, Transform leftEye, Transform rightEye, float mostDegrees)
+        public static Vector2 FindRange(VRCAvatarDescriptor avatar, Transform leftEye, Transform rightEye)
         {
             var forward = avatar.transform.forward;
             var leftDepth = new EyeMesh(avatar, leftEye).Depth(leftEye.position, forward);
@@ -142,9 +139,9 @@ namespace Inso.FaceTracking
                 var wanted = movement * eyeDistance;
 
                 // Even a quarter turn doesn't move the iris too far
-                if (depth <= wanted) return mostDegrees;
+                if (depth <= wanted) return EyeMovement.NormalDegrees;
 
-                return Mathf.Min(mostDegrees, Mathf.Asin(wanted / depth) * Mathf.Rad2Deg);
+                return Mathf.Min(EyeMovement.NormalDegrees, Mathf.Asin(wanted / depth) * Mathf.Rad2Deg);
             }
 
             return new Vector2(Degrees(SidewaysMovement), Degrees(UpDownMovement));

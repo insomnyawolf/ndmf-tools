@@ -46,7 +46,7 @@ namespace Inso.Tests.FaceTracking
                 Find(element => element is Label { text: "Face Tracking to VRChat Native" }),
                 Find(element => element is HelpBox help && help.text.Contains("experimental")),
                 Find(element => element is SetupStatusView),
-                Find(element => element.name == nameof(Converter.eyeTurnRange)),
+                Find(element => element.name == nameof(Converter.eyeMovement)),
                 Find(element => element is MappingPreview),
             };
 
@@ -76,7 +76,7 @@ namespace Inso.Tests.FaceTracking
             ClickPreview();
             Mappings.value = true;
 
-            yield return ChangeEyeRange(20);
+            yield return ChangeEyeMovement(1.5f);
 
             Assert.AreEqual(0, CountRows());
 
@@ -114,10 +114,10 @@ namespace Inso.Tests.FaceTracking
             Assert.AreEqual(0, CountRows());
         }
 
-        private IEnumerator ChangeEyeRange(float degrees)
+        private IEnumerator ChangeEyeMovement(float movement)
         {
-            Undo.RecordObject(Converter, "Change the range");
-            Converter.eyeTurnRange = degrees;
+            Undo.RecordObject(Converter, "Change the eye movement");
+            Converter.eyeMovement = movement;
 
             yield return Window.Wait(RefreshSeconds);
         }
