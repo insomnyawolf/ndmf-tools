@@ -1,0 +1,18 @@
+{
+    "name": "Inso.Tools.Runtime",
+    "rootNamespace": "Inso",
+    "references": [
+        "nadena.dev.ndmf.runtime",
+        "nadena.dev.modular-avatar.core",
+        "org.duckdns.insomnyawolf.unnamed-ui-toolkit.runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
