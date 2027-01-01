@@ -2,7 +2,7 @@
 
 Still Wip (and will be for a while)
 
-## 0.1.0
+## 0.1
 
 - The tools are called Inso Tools now, and are in the ``Inso Tools`` menu when adding a component
 - ``Inso Config`` is now ``Avatar Optimization``. Check its "Remove empty layers" option on your avatars, it is off again

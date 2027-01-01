@@ -8,6 +8,8 @@
     "name": "insomnyawolf",
     "url": "https://github.com/insomnyawolf"
   },
+  "documentationUrl": "https://github.com/insomnyawolf/org.duckdns.insomnyawolf.ndmf-tools#readme",
+  "changelogUrl": "https://github.com/insomnyawolf/org.duckdns.insomnyawolf.ndmf-tools/blob/main/CHANGELOG.md",
   "gitDependencies": {},
   "vpmDependencies": {
     "com.vrchat.avatars": ">=3.11.0-beta.3",
