@@ -2,7 +2,7 @@
   "name": "insomnyawolf.ndmf-tools",
   "displayName": "Inso Tools",
   "version": "0.1.0",
-  "unity": "6000.0",
+  "unity": "2022.3",
   "description": "Tools to assist with avatar creation and optimization in a non-destructive way",
   "author": {
     "name": "insomnyawolf",
@@ -12,7 +12,7 @@
   "changelogUrl": "https://github.com/insomnyawolf/ndmf-tools/blob/main/CHANGELOG.md",
   "gitDependencies": {},
   "vpmDependencies": {
-    "com.vrchat.avatars": ">=3.11.0-beta.3",
+    "com.vrchat.avatars": ">=3.10.7",
     "nadena.dev.modular-avatar": ">=1.20.2",
     "nadena.dev.ndmf": ">=1.15.4",
     "insomnyawolf.unnamed-ui-toolkit": ">=0.1.0"

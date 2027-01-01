@@ -9,6 +9,7 @@ Still Wip (and will be for a while)
 - The files are sorted by feature, and the namespaces have the same names as the folders
 - New: ``Tools > Inso Tools > Create Samples`` adds one of each component to the selected avatar
 - New: automatic tests
+- Works on Unity 2022.3 with the stable VRChat SDK, and on Unity 6
 - Removed code that nothing used: ``MaHelpers``, ``DictionaryExtensions``, ``Error`` and ``PluginConfig``
 
 ## 0.0.0
