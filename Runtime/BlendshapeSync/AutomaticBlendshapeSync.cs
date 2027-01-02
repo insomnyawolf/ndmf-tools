@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Inso.Core;
@@ -12,7 +11,6 @@ namespace Inso.BlendshapeSync
     [AddComponentMenu("Inso Tools/Automatic Blendshape Sync")]
     [InsoHeader("Automatic Blendshape Sync", Description = "Makes the clothes follow the blendshapes of the body that have the same name")]
     [InsoExperimental]
-    [SyncMatches]
     [HelpURL("")]
     public class AutomaticBlendshapeSync : InsoComponentBase
     {
@@ -85,8 +83,4 @@ namespace Inso.BlendshapeSync
             throw new CallbackException(message, MessageLevel.Warning);
         }
     }
-
-    /// <summary>Shows what will be synced below the settings.</summary>
-    [AttributeUsage(AttributeTargets.Class)]
-    public class SyncMatchesAttribute : Attribute { }
 }

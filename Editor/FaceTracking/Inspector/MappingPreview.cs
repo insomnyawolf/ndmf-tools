@@ -1,6 +1,9 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
+using UnnamedUiToolkit;
 using VRC.SDK3.Avatars.Components;
 
 namespace Inso.FaceTracking
@@ -9,16 +12,6 @@ namespace Inso.FaceTracking
     internal sealed class MappingPreview : VisualElement
     {
         private const float LabelSpace = 4;
-
-        // Changing one of these makes the preview wrong
-        private static readonly string[] PreviewedSettings =
-        {
-            nameof(FaceTrackingToVRChatNative.eyeMovement),
-            nameof(FaceTrackingToVRChatNative.eyeLookStrength),
-            nameof(FaceTrackingToVRChatNative.modSensitivity),
-            nameof(FaceTrackingToVRChatNative.useAllShapes),
-            nameof(FaceTrackingToVRChatNative.controllers)
-        };
 
         private readonly FaceTrackingToVRChatNative Settings;
         private readonly VisualElement Content = new();
@@ -34,22 +27,9 @@ namespace Inso.FaceTracking
             Add(new Button(Create) { text = "Preview mappings" });
             Add(Content);
 
-            foreach (var name in PreviewedSettings)
-            {
-                DiscardWhenChanged(serializedSettings.FindProperty(name));
-            }
+            // The preview no longer matches the settings
+            this.TrackSerializedObjectValue(serializedSettings, _ => Content.Clear());
         }
-
-        private void DiscardWhenChanged(SerializedProperty property)
-        {
-            var tracker = new VisualElement();
-
-            tracker.TrackPropertyValue(property, _ => Discard());
-            Add(tracker);
-        }
-
-        /// <summary>The preview no longer matches the settings.</summary>
-        private void Discard() => Content.Clear();
 
         private void Create()
         {
@@ -66,17 +46,12 @@ namespace Inso.FaceTracking
 
         private void Show(VRCAvatarDescriptor avatar, ConversionResult result)
         {
+            var messages = new MessageList();
+
+            messages.Show(CreateMessages(avatar, result));
+
             Content.Clear();
-
-            foreach (var warning in result.Warnings)
-            {
-                Content.Add(new HelpBox(warning, HelpBoxMessageType.Warning));
-            }
-
-            if (EyeTurning.IsNeeded(avatar, result))
-            {
-                Content.Add(new HelpBox(EyeTurning.Note, HelpBoxMessageType.Info));
-            }
+            Content.Add(messages);
 
             AddDetails(result);
             AddMappings(result);
@@ -85,6 +60,20 @@ namespace Inso.FaceTracking
             var report = result.Report();
 
             Content.Add(new Button(() => EditorGUIUtility.systemCopyBuffer = report) { text = "Copy report" });
+        }
+
+        private static List<InspectorMessage> CreateMessages(VRCAvatarDescriptor avatar, ConversionResult result)
+        {
+            var messages = result.Warnings
+                .Select(warning => new InspectorMessage(warning, MessageLevel.Warning))
+                .ToList();
+
+            if (EyeTurning.IsNeeded(avatar, result))
+            {
+                messages.Add(new InspectorMessage(EyeTurning.Note));
+            }
+
+            return messages;
         }
 
         private void AddDetails(ConversionResult result)

@@ -3,9 +3,9 @@ using UnnamedUiToolkit;
 
 namespace Inso.BlendshapeSync
 {
-    internal sealed class SyncMatchesDrawer : AttributeDrawer<SyncMatchesAttribute>
+    /// <summary>Shows what will be synced below the settings.</summary>
+    internal sealed class SyncMatchesDrawer : TypeDrawer<AutomaticBlendshapeSync>
     {
-        public override VisualElement After(SyncMatchesAttribute attribute, DrawContext context) =>
-            new SyncMatchesView((AutomaticBlendshapeSync)context.Target);
+        public override VisualElement After(AutomaticBlendshapeSync automaticSync, DrawContext context) => new SyncMatchesView(automaticSync);
     }
 }

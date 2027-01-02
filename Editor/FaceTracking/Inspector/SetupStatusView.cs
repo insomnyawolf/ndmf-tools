@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine.UIElements;
+using UnnamedUiToolkit;
 using VRC.SDK3.Avatars.Components;
 
 namespace Inso.FaceTracking
@@ -13,15 +13,15 @@ namespace Inso.FaceTracking
         private const long RefreshMilliseconds = 500;
 
         private readonly FaceTrackingToVRChatNative Settings;
+        private readonly MessageList Messages = new();
 
         // Reading every animator is slow, so this is only made again when something changes
         private SetupStatus Status;
 
-        private List<(string Text, HelpBoxMessageType Type)> ShownMessages = new List<(string, HelpBoxMessageType)>();
-
         public SetupStatusView(FaceTrackingToVRChatNative settings)
         {
             Settings = settings;
+            Add(Messages);
 
             Refresh();
             schedule.Execute(Refresh).Every(RefreshMilliseconds);
@@ -41,26 +41,16 @@ namespace Inso.FaceTracking
             // The component was deleted while its inspector is still open
             if (Settings == null) return;
 
-            var messages = CreateMessages();
-
-            if (messages.SequenceEqual(ShownMessages)) return;
-
-            ShownMessages = messages;
-            Clear();
-
-            foreach (var (text, type) in messages)
-            {
-                Add(new HelpBox(text, type));
-            }
+            Messages.Show(CreateMessages());
         }
 
-        private List<(string Text, HelpBoxMessageType Type)> CreateMessages()
+        private List<InspectorMessage> CreateMessages()
         {
             var avatar = Settings.GetComponentInParent<VRCAvatarDescriptor>(true);
 
             if (avatar == null)
             {
-                return new List<(string, HelpBoxMessageType)> { ("Put this on an object inside an avatar.", HelpBoxMessageType.Error) };
+                return new List<InspectorMessage> { new("Put this on an object inside an avatar.", MessageLevel.Error) };
             }
 
             var isStatusCurrent = Status != null && Status.IsFor(avatar, Settings);

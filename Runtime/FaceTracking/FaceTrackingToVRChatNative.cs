@@ -13,7 +13,6 @@ namespace Inso.FaceTracking
     [DisallowMultipleComponent]
     [InsoHeader("Face Tracking to VRChat Native", Description = "Replaces VRCFaceTracking (VRCFT) animators with VRChat's built-in face tracking when the avatar is built")]
     [InsoExperimental]
-    [ConversionPreview]
     public sealed class FaceTrackingToVRChatNative : InsoComponentBase
     {
         private const float Least = 0.5f;

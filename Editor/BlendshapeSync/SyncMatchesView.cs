@@ -4,6 +4,7 @@ using nadena.dev.ndmf.runtime;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnnamedUiToolkit;
 
 namespace Inso.BlendshapeSync
 {
@@ -18,15 +19,17 @@ namespace Inso.BlendshapeSync
         private const string DebugViewKey = "sync-matches-debug-view";
 
         private readonly AutomaticBlendshapeSync AutomaticSync;
+        private readonly MessageList Messages = new();
+        private readonly VisualElement DebugContainer = new();
 
-        private string ShownMessage;
         private List<SkinnedMeshRenderer> ShownSources = new();
-        private List<string> ShownMissingPaths = new();
         private List<BlendshapeMatch> ShownMatches = new();
 
         public SyncMatchesView(AutomaticBlendshapeSync automaticSync)
         {
             AutomaticSync = automaticSync;
+            Add(Messages);
+            Add(DebugContainer);
 
             Refresh();
             schedule.Execute(Refresh).Every(RefreshMilliseconds);
@@ -40,24 +43,17 @@ namespace Inso.BlendshapeSync
             var avatar = RuntimeUtil.FindAvatarInParents(AutomaticSync.transform);
             var sources = AutomaticSync.FindSourceMeshes();
             var matches = avatar == null ? new List<BlendshapeMatch>() : FindOwnMatches(avatar.gameObject, sources);
-            var message = CreateMessage(avatar, sources, matches);
 
-            // Without an avatar no path can be found, and the message already says it
-            var missingPaths = avatar == null ? new List<string>() : AutomaticSync.FindMissingPaths();
+            Messages.Show(CreateMessages(avatar, sources, matches));
 
-            var isUpToDate = message == ShownMessage
-                && sources.SequenceEqual(ShownSources)
-                && missingPaths.SequenceEqual(ShownMissingPaths)
-                && matches.SequenceEqual(ShownMatches);
+            var isUpToDate = sources.SequenceEqual(ShownSources) && matches.SequenceEqual(ShownMatches);
 
             // Drawing it again would close the foldouts
             if (isUpToDate) return;
 
-            ShownMessage = message;
             ShownSources = sources;
-            ShownMissingPaths = missingPaths;
             ShownMatches = matches;
-            Draw();
+            DrawDebugView();
         }
 
         private static List<BlendshapeMatch> FindOwnMatches(GameObject avatar, List<SkinnedMeshRenderer> sources)
@@ -67,7 +63,23 @@ namespace Inso.BlendshapeSync
                 .ToList();
         }
 
-        private static string CreateMessage(
+        private List<InspectorMessage> CreateMessages(
+            Transform avatar, List<SkinnedMeshRenderer> sources, List<BlendshapeMatch> matches)
+        {
+            var messages = new List<InspectorMessage> { new(CreateSummary(avatar, sources, matches)) };
+
+            // Without an avatar no path can be found, and the summary already says it
+            if (avatar == null) return messages;
+
+            foreach (var path in AutomaticSync.FindMissingPaths())
+            {
+                messages.Add(new InspectorMessage($"There is no mesh at '{path}' on this avatar, so it is skipped.", MessageLevel.Warning));
+            }
+
+            return messages;
+        }
+
+        private static string CreateSummary(
             Transform avatar, List<SkinnedMeshRenderer> sources, List<BlendshapeMatch> matches)
         {
             if (avatar == null) return "Put this on an object inside an avatar.";
@@ -80,15 +92,9 @@ namespace Inso.BlendshapeSync
             return $"Synced blendshapes: {matches.Count}, on {meshCount} meshes. The ones you synced by hand are left alone.";
         }
 
-        private void Draw()
+        private void DrawDebugView()
         {
-            Clear();
-            Add(new HelpBox(ShownMessage, HelpBoxMessageType.Info));
-
-            foreach (var path in ShownMissingPaths)
-            {
-                Add(new HelpBox($"There is no mesh at '{path}' on this avatar, so it is skipped.", HelpBoxMessageType.Warning));
-            }
+            DebugContainer.Clear();
 
             if (ShownSources.Count == 0) return;
 
@@ -101,7 +107,7 @@ namespace Inso.BlendshapeSync
                 debugView.Add(CreateSourceView(source, matchesOfSource));
             }
 
-            Add(debugView);
+            DebugContainer.Add(debugView);
         }
 
         private static VisualElement CreateSourceView(SkinnedMeshRenderer source, List<BlendshapeMatch> matches)
@@ -138,8 +144,8 @@ namespace Inso.BlendshapeSync
             var foldout = new Foldout { text = $"{mesh.name} ({matchCount})", value = false };
             var meshField = new ObjectField { objectType = typeof(SkinnedMeshRenderer), value = mesh };
 
-            // Only there to find the mesh by clicking on it
-            meshField.RegisterValueChangedCallback(_ => meshField.SetValueWithoutNotify(mesh));
+            // Only there to find the mesh by clicking on it, which also works while it is disabled
+            meshField.SetEnabled(false);
             foldout.Add(meshField);
 
             return foldout;

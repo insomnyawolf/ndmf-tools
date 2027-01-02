@@ -1,37 +1,37 @@
 using System.Collections.Generic;
 using Inso.AvatarCommon;
-using UnityEngine.UIElements;
+using UnnamedUiToolkit;
 using VRC.SDK3.Avatars.Components;
 
 namespace Inso.FaceTracking
 {
     internal static class SetupMessages
     {
-        public static List<(string Text, HelpBoxMessageType Type)> Create(VRCAvatarDescriptor avatar, FaceTrackingToVRChatNative settings, SetupStatus status)
+        public static List<InspectorMessage> Create(VRCAvatarDescriptor avatar, FaceTrackingToVRChatNative settings, SetupStatus status)
         {
-            var messages = new List<(string, HelpBoxMessageType)>();
+            var messages = new List<InspectorMessage>();
             var excluded = AvatarSearch.EditorOnlyParent(settings.transform);
 
             if (excluded != null)
             {
-                messages.Add((ConversionWarnings.LeftOut(settings, excluded), HelpBoxMessageType.Error));
+                messages.Add(new InspectorMessage(ConversionWarnings.LeftOut(settings, excluded), MessageLevel.Error));
             }
 
             if (status.PossibleMods.Count > 0)
             {
-                messages.Add(($"{string.Join(", ", status.PossibleMods)} is converted because it is under Extra Controllers. "
-                    + "If it is a mod, such as emotes, take it off that list: mods are kept by themselves.", HelpBoxMessageType.Info));
+                messages.Add(new InspectorMessage($"{string.Join(", ", status.PossibleMods)} is converted because it is under Extra Controllers. "
+                    + "If it is a mod, such as emotes, take it off that list: mods are kept by themselves."));
             }
 
             var problem = FindProblem(avatar, settings, status);
 
             if (problem != null)
             {
-                messages.Add((problem, HelpBoxMessageType.Warning));
+                messages.Add(new InspectorMessage(problem, MessageLevel.Warning));
             }
             else if (excluded == null)
             {
-                messages.Add((Ready(status), HelpBoxMessageType.Info));
+                messages.Add(new InspectorMessage(Ready(status)));
             }
 
             return messages;
